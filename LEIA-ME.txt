@@ -1,0 +1,55 @@
+NOVAS EMPRESAS - consulta de CNPJs recém-abertos
+=================================================
+
+De onde vêm os dados
+  Base pública "Dados Abertos do CNPJ" da Receita Federal, publicada uma vez por mês
+  (arquivos.receitafederal.gov.br). É gratuita e não precisa de cadastro.
+
+Como usar
+  1. Ajuste o config.json (opcional, abra com o Bloco de Notas):
+       "ufs":   ["SP"]   -> só guarda empresas desse(s) estado(s). [] = Brasil inteiro
+       "meses": 6        -> guarda empresas abertas nos últimos 6 meses
+     Restringir à sua UF deixa o banco bem menor e as buscas mais rápidas.
+
+  2. Dê dois cliques em "Atualizar dados.bat".
+     Ele baixa cerca de 7 GB da Receita (de 20 minutos a 1 hora, dependendo da internet),
+     filtra e guarda só o que interessa em dados\empresas.db. Os arquivos baixados são
+     apagados ao final de cada etapa.
+
+  3. Dê dois cliques em "Abrir aplicativo.bat". O navegador abre em http://127.0.0.1:8765
+     Filtros: estado, cidades, segmento (botões prontos, ou busque a atividade/CNAE pelo nome),
+     data de abertura, MEI, porte, situação, só matriz, com telefone/e-mail.
+     Clique numa linha para ver todos os dados. O botão "Exportar" gera um CSV que abre no Excel.
+
+  WhatsApp
+     Cada telefone tem um botão verde "WhatsApp" (celular) ou "Fixo" (telefone fixo, que só
+     funciona se a empresa usar WhatsApp Business nesse número). Ele abre a conversa já com
+     a mensagem preenchida. Edite a mensagem em "Mensagem do WhatsApp" na barra lateral;
+     {empresa}, {fantasia}, {cidade} e {atividade} são trocados pelos dados de cada empresa.
+     Ao clicar, a empresa fica marcada como "Contatado" (salvo em dados\contatos.db, que não é
+     apagado nas atualizações). Use "Ocultar já contatados" para não repetir contato e
+     "Só com celular" para ver apenas quem tem número de celular.
+
+  CRM (aba "CRM" no topo)
+     Na busca, clique em "+ Adicionar ao CRM" em qualquer empresa. Ela entra como "Interessado"
+     e abre uma janela para escolher a etapa, escrever observações e marcar uma data de retorno.
+     Na aba CRM as empresas ficam em 4 colunas: Interessados, Negociando, Clientes fechados e
+     Sem interesse. Arraste os cartões entre as colunas para mudar a etapa, ou clique para editar.
+     Retornos de hoje ou atrasados aparecem em vermelho. O número ao lado de "CRM" mostra quantos
+     estão em aberto (interessados + negociando). "Exportar CRM" gera uma planilha.
+     O CRM fica salvo em dados\contatos.db e guarda uma cópia dos dados de cada empresa, então
+     ela continua no CRM mesmo depois de sair da janela de meses da base da Receita.
+     FAÇA BACKUP desse arquivo de vez em quando (copie para o Drive/pendrive).
+
+  4. Todo mês rode "Atualizar dados.bat" de novo. Se a Receita ainda não publicou o mês novo,
+     ele avisa e não faz nada.
+
+Requisitos
+  Python 3 instalado (comando "py"). Não precisa instalar nenhuma biblioteca extra.
+  Uns 3 GB livres em disco durante a atualização.
+
+Observações
+  - A Receita só publica uma vez por mês, então empresas abertas nos últimos dias
+    ainda não aparecem.
+  - Telefone e e-mail são dados pessoais (LGPD). Use em prospecção com base legal
+    e respeite quem pedir para não ser contatado.

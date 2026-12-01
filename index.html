@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuporTI · Novas Empresas</title>
+<link rel="icon" href="/logo.jpg">
+<style>
+  :root { --bg:#f2f5fb; --card:#fff; --tx:#1b2440; --mut:#5f6b85; --bd:#dfe5f1; --pri:#2a52be; --pri-esc:#1f3f99; --pri2:#e9eefb; --ciano:#00c8ff; --ok:#12805c; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:14px/1.45 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--tx); }
+  header { background:var(--card); border-bottom:4px solid var(--ciano); padding:10px 20px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; box-shadow:0 2px 10px rgba(42,82,190,.08); }
+  header img { height:58px; width:auto; display:block; }
+  header .titulo { border-left:2px solid var(--bd); padding-left:18px; }
+  header h1 { font-size:18px; margin:0; color:var(--pri); letter-spacing:.2px; }
+  header .info { color:var(--mut); font-size:12.5px; }
+  .faixa { height:4px; background:linear-gradient(90deg, var(--pri) 0 60%, var(--ciano) 60%); }
+  label { color:var(--pri-esc) !important; }
+  .btn:hover { background:var(--pri-esc); }
+  .btn.sec:hover { background:var(--pri2); }
+  th { color:var(--pri) !important; background:var(--pri2) !important; border-bottom:2px solid var(--ciano) !important; }
+  .top .n { color:var(--pri); }
+  footer { text-align:center; color:var(--mut); font-size:12px; padding:6px 20px 18px; }
+  footer b { color:var(--pri); }
+  @media (max-width:600px) { header img { height:34px; } header .titulo { border:0; padding:0; } }
+
+  /* Abas */
+  nav.abas { margin-left:auto; display:flex; gap:6px; }
+  nav.abas button { border:1px solid var(--bd); background:#fff; color:var(--pri); padding:8px 16px; border-radius:8px; font:inherit; font-weight:600; cursor:pointer; }
+  nav.abas button.on { background:var(--pri); color:#fff; border-color:var(--pri); }
+  nav.abas .cont { display:inline-block; min-width:20px; padding:0 6px; margin-left:6px; border-radius:999px; background:var(--ciano); color:#06264d; font-size:11.5px; }
+
+  /* Etiquetas de etapa */
+  .et { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+  .et.interessado { background:#e0f7ff; color:#006a8a; }
+  .et.negociando { background:#fff3d6; color:#8a5a00; }
+  .et.fechado { background:#dcf5e8; color:#0b6b43; }
+  .et.perdido { background:#eef0f4; color:#5f6b85; }
+  .addcrm { margin-top:5px; border:1px dashed var(--pri); color:var(--pri); background:#fff; border-radius:6px; font:inherit; font-size:11.5px; font-weight:600; padding:2px 8px; cursor:pointer; }
+  .addcrm:hover { background:var(--pri2); }
+  .crmlink { margin-top:5px; cursor:pointer; border:0; background:none; padding:0; }
+
+  /* Quadro do CRM */
+  #telaCrm { padding:16px 20px; }
+  .crmtopo { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+  .crmtopo input { max-width:320px; }
+  .crmtopo .resumo { color:var(--mut); font-size:13px; margin-right:auto; }
+  .quadro { display:grid; grid-template-columns:repeat(4, minmax(230px, 1fr)); gap:12px; overflow-x:auto; align-items:start; }
+  .coluna { background:#e9eef8; border-radius:10px; padding:10px; min-height:300px; }
+  .coluna.alvo { outline:2px dashed var(--pri); background:var(--pri2); }
+  .coluna h3 { margin:0 0 10px; font-size:13.5px; display:flex; justify-content:space-between; align-items:center; color:var(--pri-esc); }
+  .coluna h3 .q { font-size:12px; background:#fff; border-radius:999px; padding:1px 9px; color:var(--mut); }
+  .coluna[data-etapa=interessado] h3 { border-left:4px solid var(--ciano); padding-left:8px; }
+  .coluna[data-etapa=negociando] h3 { border-left:4px solid #f0a500; padding-left:8px; }
+  .coluna[data-etapa=fechado] h3 { border-left:4px solid #12a061; padding-left:8px; }
+  .coluna[data-etapa=perdido] h3 { border-left:4px solid #9aa3b5; padding-left:8px; }
+  .cartao { background:#fff; border:1px solid var(--bd); border-radius:8px; padding:9px 10px; margin-bottom:8px; cursor:grab; box-shadow:0 1px 2px rgba(27,36,64,.05); }
+  .cartao:hover { border-color:var(--pri); }
+  .cartao.arrastando { opacity:.4; }
+  .cartao .nm { font-weight:600; font-size:13px; }
+  .cartao .s { color:var(--mut); font-size:12px; }
+  .cartao .obs { font-size:12px; margin-top:6px; color:#344054; background:#f7f9fd; border-radius:6px; padding:5px 7px; white-space:pre-wrap; max-height:56px; overflow:hidden; }
+  .cartao .rod { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:7px; }
+  .ret { font-size:11px; font-weight:600; color:var(--pri); }
+  .ret.atrasado { color:#c0362c; }
+  .coluna .vazio { padding:20px 6px; font-size:12px; }
+
+  /* Janela de edição */
+  .fundo { position:fixed; inset:0; background:rgba(15,25,50,.45); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+  .janela { background:#fff; border-radius:12px; width:min(560px, 100%); max-height:calc(100vh - 32px); overflow:auto; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+  .janela .cab { background:var(--pri); color:#fff; padding:14px 18px; border-bottom:4px solid var(--ciano); }
+  .janela .cab h2 { margin:0; font-size:16px; }
+  .janela .cab div { font-size:12.5px; opacity:.85; }
+  .janela .corpo { padding:14px 18px; }
+  .janela textarea { width:100%; min-height:130px; padding:8px 10px; border:1px solid var(--bd); border-radius:7px; font:inherit; resize:vertical; }
+  .etapas { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+  .etapas button { border:1px solid var(--bd); background:#fff; border-radius:7px; padding:8px 4px; font:inherit; font-size:12.5px; cursor:pointer; }
+  .etapas button.on { border-color:var(--pri); background:var(--pri2); color:var(--pri); font-weight:600; }
+  .janela .info2 { font-size:12.5px; display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; margin-bottom:6px; }
+  .janela .info2 span { color:var(--mut); }
+  .janela .acoes { display:flex; gap:8px; padding:12px 18px 16px; border-top:1px solid var(--bd); }
+  .btn.perigo { background:#fff; color:#c0362c; border-color:#e7b4af; flex:0 0 auto; }
+  @media (max-width:600px) { .etapas { grid-template-columns:1fr 1fr; } .janela .info2 { grid-template-columns:1fr; } }
+  main { display:grid; grid-template-columns:320px 1fr; gap:16px; padding:16px 20px; align-items:start; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--bd); border-radius:10px; padding:14px; }
+  aside .card { position:sticky; top:12px; max-height:calc(100vh - 24px); overflow-y:auto; overflow-x:hidden; }
+  main > * { min-width:0; }
+  label { display:block; font-weight:600; font-size:12.5px; margin:12px 0 4px; color:#344054; }
+  label:first-child { margin-top:0; }
+  input[type=text], input[type=date], select { width:100%; padding:7px 9px; border:1px solid var(--bd); border-radius:7px; font:inherit; background:#fff; }
+  select[multiple] { height:130px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .chk { display:flex; gap:6px; align-items:center; font-weight:400; margin:6px 0; font-size:13px; }
+  .presets { display:flex; flex-wrap:wrap; gap:5px; }
+  .presets button, .chip { border:1px solid var(--bd); background:#fff; border-radius:999px; padding:3px 9px; font:inherit; font-size:12px; cursor:pointer; }
+  .presets button.on { background:var(--pri2); border-color:var(--pri); color:var(--pri); }
+  .chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+  .chip { background:var(--pri2); border-color:#c7d6ff; cursor:default; }
+  .chip b { cursor:pointer; margin-left:4px; }
+  .ac { position:relative; }
+  .ac ul { position:absolute; z-index:5; left:0; right:0; top:100%; margin:2px 0 0; padding:0; list-style:none; background:#fff; border:1px solid var(--bd); border-radius:7px; max-height:260px; overflow:auto; box-shadow:0 6px 20px rgba(0,0,0,.08); }
+  .ac li { padding:6px 9px; cursor:pointer; font-size:12.5px; }
+  .ac li:hover, .ac li.sel { background:var(--pri2); }
+  .ac li small { color:var(--mut); }
+  .btns { display:flex; gap:8px; margin-top:14px; }
+  .btn { flex:1; padding:9px; border-radius:7px; border:1px solid var(--pri); background:var(--pri); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  .btn.sec { background:#fff; color:var(--pri); }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; flex-wrap:wrap; }
+  .top .n { font-size:15px; font-weight:600; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--bd); vertical-align:top; font-size:13px; }
+  th { font-size:12px; color:var(--mut); font-weight:600; background:#fafbfc; position:sticky; top:0; }
+  td .s { color:var(--mut); font-size:12px; }
+  tr.it { cursor:pointer; } tr.it:hover td { background:#f8faff; }
+  tr.det td { background:#fbfcfe; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:6px 18px; font-size:12.5px; }
+  .grid span { color:var(--mut); }
+  .tag { display:inline-block; font-size:11px; padding:1px 6px; border-radius:4px; background:#eef1f5; color:#475467; margin-left:4px; }
+  .tag.mei { background:#fff4e5; color:#a15c07; }
+  .pag { display:flex; gap:8px; justify-content:center; align-items:center; margin-top:12px; }
+  .pag button { padding:5px 12px; border:1px solid var(--bd); background:#fff; border-radius:6px; cursor:pointer; }
+  .pag button:disabled { opacity:.4; cursor:default; }
+  .vazio { text-align:center; color:var(--mut); padding:40px 10px; }
+  .aviso { font-size:11.5px; color:var(--mut); margin-top:14px; }
+  .tablewrap { overflow:auto; }
+  .tel { display:flex; align-items:center; gap:6px; margin-bottom:3px; white-space:nowrap; }
+  .wa { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:6px; background:#25d366; color:#fff; text-decoration:none; font-size:12px; font-weight:600; border:0; cursor:pointer; }
+  .wa:hover { background:#1ebe5a; }
+  .wa.fixo { background:#fff; color:#128c4a; border:1px solid #9fdcb7; font-weight:500; }
+  .wa svg { width:13px; height:13px; fill:currentColor; }
+  .feito { font-size:11px; color:var(--ok); }
+  tr.contatado td:first-child { box-shadow: inset 3px 0 0 #25d366; }
+  details.msg summary { cursor:pointer; font-weight:600; font-size:12.5px; color:#344054; margin-top:12px; }
+  details.msg textarea { width:100%; min-height:110px; margin-top:6px; padding:7px 9px; border:1px solid var(--bd); border-radius:7px; font:inherit; font-size:12.5px; resize:vertical; }
+  details.msg small { color:var(--mut); font-size:11.5px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/logo.jpg" alt="SuporTI - Soluções em Gestão Comercial">
+  <div class="titulo">
+    <h1>Prospecção de Novas Empresas</h1>
+    <div class="info" id="info">Carregando...</div>
+  </div>
+  <nav class="abas">
+    <button id="abaBusca" class="on">Buscar empresas</button>
+    <button id="abaCrm">CRM<span class="cont" id="contCrm">0</span></button>
+  </nav>
+</header>
+<main id="telaBusca">
+  <aside><div class="card">
+    <label>Estado (UF)</label>
+    <select id="uf"></select>
+
+    <label>Cidades <small style="font-weight:400;color:var(--mut)">(Ctrl+clique para várias; nenhuma = todas)</small></label>
+    <input type="text" id="filtroCidade" placeholder="Filtrar cidade..." style="margin-bottom:4px">
+    <select id="municipio" multiple></select>
+
+    <label>Segmento</label>
+    <div class="presets" id="presets"></div>
+    <div class="ac" style="margin-top:8px">
+      <input type="text" id="cnaeBusca" placeholder="Buscar atividade (ex.: padaria, 4711)" autocomplete="off">
+      <ul id="cnaeLista" hidden></ul>
+    </div>
+    <div class="chips" id="chips"></div>
+    <label class="chk"><input type="checkbox" id="secundario"> Incluir atividades secundárias</label>
+
+    <label>Data de abertura</label>
+    <div class="row2"><input type="date" id="de"><input type="date" id="ate"></div>
+
+    <label>Nome ou CNPJ</label>
+    <input type="text" id="q" placeholder="Razão social, fantasia ou CNPJ">
+
+    <label>MEI</label>
+    <select id="mei">
+      <option value="">Todos</option>
+      <option value="sem" selected>Sem MEI</option>
+      <option value="so">Somente MEI</option>
+    </select>
+
+    <div class="row2">
+      <div><label>Porte</label>
+        <select id="porte"><option value="">Todos</option><option value="01">Microempresa</option><option value="03">Pequeno porte</option><option value="05">Demais</option></select></div>
+      <div><label>Situação</label>
+        <select id="situacao"><option value="02" selected>Ativa</option><option value="">Todas</option><option value="04">Inapta</option><option value="08">Baixada</option><option value="03">Suspensa</option></select></div>
+    </div>
+
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="matriz"> Somente matriz</label>
+    <label class="chk"><input type="checkbox" id="telefone"> Com telefone</label>
+    <label class="chk"><input type="checkbox" id="celular"> Só com celular (WhatsApp)</label>
+    <label class="chk"><input type="checkbox" id="ocultarContatados"> Ocultar já contatados</label>
+    <label class="chk"><input type="checkbox" id="email"> Com e-mail</label>
+
+    <details class="msg">
+      <summary>Mensagem do WhatsApp</summary>
+      <textarea id="msgWa"></textarea>
+      <small>Use {empresa}, {fantasia}, {cidade} e {atividade}: são trocados pelos dados de cada empresa. Fica salvo neste navegador.</small>
+    </details>
+
+    <div class="btns">
+      <button class="btn" id="buscar">Buscar</button>
+      <button class="btn sec" id="limpar">Limpar</button>
+    </div>
+    <p class="aviso">Fonte: Dados Abertos do CNPJ da Receita Federal (atualizado todo mês). Telefones, e-mails e sócios são dados pessoais protegidos pela LGPD: use com base legal e respeite quem pedir para não ser contatado.</p>
+  </div></aside>
+
+  <section class="card">
+    <div class="top">
+      <div class="n" id="contagem">—</div>
+      <button class="btn sec" id="exportar" style="flex:0 0 auto;padding:7px 14px">Exportar para Excel (CSV)</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Empresa</th><th>Abertura</th><th>Atividade</th><th>Cidade</th><th>Contato</th></tr></thead>
+        <tbody id="tb"><tr><td colspan="5" class="vazio">Escolha os filtros e clique em Buscar.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="pag" id="pag" hidden>
+      <button id="ant">‹ Anterior</button><span id="pg"></span><button id="prox">Próxima ›</button>
+    </div>
+  </section>
+</main>
+
+<section id="telaCrm" hidden>
+  <div class="crmtopo">
+    <div class="resumo" id="crmResumo"></div>
+    <input type="text" id="crmBusca" placeholder="Procurar no CRM (nome, cidade, observação)">
+    <button class="btn sec" id="crmExportar" style="flex:0 0 auto;padding:7px 14px">Exportar CRM (CSV)</button>
+  </div>
+  <div class="quadro" id="quadro"></div>
+</section>
+
+<div class="fundo" id="janela" hidden>
+  <div class="janela" role="dialog" aria-modal="true">
+    <div class="cab"><h2 id="jNome"></h2><div id="jSub"></div></div>
+    <div class="corpo">
+      <div class="info2" id="jInfo"></div>
+      <label>Etapa</label>
+      <div class="etapas" id="jEtapas"></div>
+      <label>Observações</label>
+      <textarea id="jObs" placeholder="Ex.: Falei com o João (sócio). Usa planilha hoje, quer ver demonstração na terça."></textarea>
+      <label>Retornar em</label>
+      <input type="date" id="jRetorno" style="max-width:200px">
+    </div>
+    <div class="acoes">
+      <button class="btn" id="jSalvar">Salvar</button>
+      <button class="btn sec" id="jFechar">Cancelar</button>
+      <button class="btn perigo" id="jRemover">Remover do CRM</button>
+    </div>
+  </div>
+</div>
+
+<footer><b>SuporTI</b> · Soluções em Gestão Comercial</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const PRESETS = [
+  ['Alimentação', '56'], ['Varejo', '47'], ['Atacado', '46'], ['Beleza/estética', '9602'],
+  ['Saúde', '86'], ['Tecnologia', '62,63'], ['Construção', '41,42,43'], ['Veículos', '45'],
+  ['Educação', '85'], ['Transporte', '49,52'], ['Hospedagem', '55'], ['Indústria alimentos', '10,11'],
+  ['Escritórios/consultoria', '69,70,73,74'], ['Imobiliário', '68'], ['Academias/esporte', '93'],
+];
+let chips = [];            // {tipo:'cnae'|'texto', valor, rotulo}
+let presetsOn = new Set();
+let pagina = 1, municipios = [];
+
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+async function api(path) { const r = await fetch(path); return r.json(); }
+
+function salvar() {
+  try { localStorage.setItem('filtros', JSON.stringify({uf:$('uf').value, mun:[...$('municipio').selectedOptions].map(o=>o.value), chips, presets:[...presetsOn]})); } catch(e) {}
+}
+function carregarSalvo() { try { return JSON.parse(localStorage.getItem('filtros')) || {}; } catch(e) { return {}; } }
+
+async function iniciar() {
+  const m = await api('/api/meta');
+  if (m.erro === 'sem_dados') {
+    $('info').textContent = 'Ainda não há dados. Rode "Atualizar dados.bat" primeiro.';
+    $('tb').innerHTML = '<tr><td colspan="5" class="vazio">Ainda não há dados baixados. Feche esta janela, rode <b>Atualizar dados.bat</b> e abra o aplicativo de novo.</td></tr>';
+    return;
+  }
+  const c = m.corte || '';
+  $('info').textContent = `Base da Receita: ${m.mes} · atualizado em ${m.atualizado_em} · ${Number(m.total).toLocaleString('pt-BR')} estabelecimentos abertos desde ${c.slice(6)}/${c.slice(4,6)}/${c.slice(0,4)}`;
+  const salvo = carregarSalvo();
+  $('uf').innerHTML = (m.ufs.length > 1 ? '<option value="">Todas</option>' : '') + m.ufs.map(u => `<option>${u}</option>`).join('');
+  if (salvo.uf !== undefined && m.ufs.includes(salvo.uf)) $('uf').value = salvo.uf;
+  chips = salvo.chips || []; presetsOn = new Set(salvo.presets || []);
+  desenharPresets(); desenharChips();
+  await carregarMunicipios(salvo.mun || []);
+  buscar();
+}
+
+async function carregarMunicipios(selecionados = []) {
+  const uf = $('uf').value;
+  municipios = uf ? await api('/api/municipios?uf=' + uf) : [];
+  desenharMunicipios(selecionados);
+}
+function desenharMunicipios(sel) {
+  const f = $('filtroCidade').value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const atuais = new Set(sel ?? [...$('municipio').selectedOptions].map(o => o.value));
+  $('municipio').innerHTML = municipios
+    .filter(x => atuais.has(x.codigo) || x.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(f))
+    .map(x => `<option value="${x.codigo}" ${atuais.has(x.codigo) ? 'selected' : ''}>${esc(x.nome)} (${x.qtd})</option>`).join('');
+  if (!$('uf').value) $('municipio').innerHTML = '<option disabled>Escolha um estado</option>';
+}
+
+function desenharPresets() {
+  $('presets').innerHTML = PRESETS.map(([n, p]) => `<button data-p="${p}" class="${presetsOn.has(p) ? 'on' : ''}">${n}</button>`).join('');
+}
+$('presets').onclick = e => {
+  const p = e.target.dataset.p; if (!p) return;
+  presetsOn.has(p) ? presetsOn.delete(p) : presetsOn.add(p);
+  desenharPresets();
+};
+function desenharChips() {
+  $('chips').innerHTML = chips.map((c, i) => `<span class="chip" title="${esc(c.rotulo)}">${esc(c.tipo === 'texto' ? 'contém: ' + c.valor : c.valor + ' ' + c.rotulo.slice(0, 32))}<b data-i="${i}">×</b></span>`).join('');
+}
+$('chips').onclick = e => { if (e.target.dataset.i !== undefined) { chips.splice(+e.target.dataset.i, 1); desenharChips(); } };
+
+let timer, sugestoes = [], selIdx = -1;
+$('cnaeBusca').oninput = () => {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const q = $('cnaeBusca').value.trim();
+    if (q.length < 2) { $('cnaeLista').hidden = true; return; }
+    sugestoes = await api('/api/cnaes?q=' + encodeURIComponent(q));
+    selIdx = -1;
+    $('cnaeLista').innerHTML = `<li data-t="1">Todas as atividades com <b>"${esc(q)}"</b> <small>(Enter)</small></li>` +
+      sugestoes.map((s, i) => `<li data-i="${i}"><small>${s.codigo}</small> ${esc(s.descricao)}</li>`).join('');
+    $('cnaeLista').hidden = false;
+  }, 200);
+};
+function addTexto() { const q = $('cnaeBusca').value.trim(); if (q) chips.push({tipo:'texto', valor:q, rotulo:q}); fecharAc(); }
+function addCnae(s) { if (!chips.some(c => c.valor === s.codigo)) chips.push({tipo:'cnae', valor:s.codigo, rotulo:s.descricao}); fecharAc(); }
+function fecharAc() { $('cnaeBusca').value = ''; $('cnaeLista').hidden = true; desenharChips(); }
+$('cnaeLista').onmousedown = e => {
+  const li = e.target.closest('li'); if (!li) return;
+  e.preventDefault();
+  li.dataset.t ? addTexto() : addCnae(sugestoes[+li.dataset.i]);
+};
+$('cnaeBusca').onkeydown = e => {
+  const itens = $('cnaeLista').querySelectorAll('li');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); selIdx = Math.max(-1, Math.min(itens.length - 1, selIdx + (e.key === 'ArrowDown' ? 1 : -1)));
+    itens.forEach((li, i) => li.classList.toggle('sel', i === selIdx));
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    selIdx > 0 ? addCnae(sugestoes[selIdx - 1]) : addTexto();
+  } else if (e.key === 'Escape') fecharAc();
+};
+$('cnaeBusca').onblur = () => setTimeout(() => $('cnaeLista').hidden = true, 150);
+
+function params() {
+  const p = new URLSearchParams();
+  const set = (k, v) => { if (v) p.set(k, v); };
+  set('uf', $('uf').value);
+  set('municipio', [...$('municipio').selectedOptions].map(o => o.value).join(','));
+  set('cnaes', chips.filter(c => c.tipo === 'cnae').map(c => c.valor).join(','));
+  set('segmento', chips.filter(c => c.tipo === 'texto').map(c => c.valor).join('|'));
+  set('prefixos', [...presetsOn].join(','));
+  set('de', $('de').value); set('ate', $('ate').value); set('q', $('q').value.trim());
+  set('mei', $('mei').value); set('porte', $('porte').value);
+  p.set('situacao', $('situacao').value);
+  ['secundario', 'matriz', 'telefone', 'email', 'celular'].forEach(k => { if ($(k).checked) p.set(k, '1'); });
+  if ($('ocultarContatados').checked) p.set('ocultar_contatados', '1');
+  return p;
+}
+
+async function buscar(pg = 1) {
+  pagina = pg; salvar();
+  $('contagem').textContent = 'Buscando...';
+  const p = params(); p.set('pagina', pg);
+  const r = await api('/api/busca?' + p);
+  if (r.erro) { $('contagem').textContent = 'Erro: ' + r.erro; return; }
+  $('contagem').textContent = `${r.total.toLocaleString('pt-BR')} empresa${r.total === 1 ? '' : 's'} encontrada${r.total === 1 ? '' : 's'}`;
+  $('tb').innerHTML = r.itens.length ? r.itens.map((x, i) => `
+    <tr class="it ${x.contatado_em ? 'contatado' : ''}" data-i="${i}">
+      <td><b>${esc(x.razao || x.fantasia || '(sem nome)')}</b>${x.mei === 'Sim' ? '<span class="tag mei">MEI</span>' : ''}${x.tipo === 'Filial' ? '<span class="tag">Filial</span>' : ''}
+        <div class="s">${esc(x.fantasia && x.fantasia !== x.razao ? x.fantasia + ' · ' : '')}${x.cnpj}</div>${crmHtml(x, i)}</td>
+      <td>${x.abertura}</td>
+      <td>${esc(x.cnae_desc)}<div class="s">${x.cnae}</div></td>
+      <td>${esc(x.cidade)}/${x.uf}<div class="s">${esc(x.bairro)}</div></td>
+      <td>${contatoHtml(x, i)}</td>
+    </tr>`).join('') : '<tr><td colspan="5" class="vazio">Nenhuma empresa com esses filtros.</td></tr>';
+  $('tb').dados = r.itens;
+  const paginas = Math.ceil(r.total / 100);
+  $('pag').hidden = paginas <= 1;
+  $('pg').textContent = `Página ${pg} de ${paginas.toLocaleString('pt-BR')}`;
+  $('ant').disabled = pg <= 1; $('prox').disabled = pg >= paginas;
+}
+
+// ---------- WhatsApp ----------
+const MSG_PADRAO = 'Olá! Vi que a {empresa} iniciou as atividades recentemente em {cidade}. Parabéns pela abertura! ' +
+  'Aqui é da SuporTI – Soluções em Gestão Comercial. Ajudamos empresas que estão começando a organizar vendas, ' +
+  'estoque e financeiro desde o primeiro dia. Posso te apresentar rapidamente como funciona?';
+try { $('msgWa').value = localStorage.getItem('msgWa') || MSG_PADRAO; } catch (e) { $('msgWa').value = MSG_PADRAO; }
+$('msgWa').oninput = () => { try { localStorage.setItem('msgWa', $('msgWa').value); } catch (e) {} };
+
+const ICONE_WA = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+
+function textoMensagem(x) {
+  const nome = (x.fantasia || x.razao || 'sua empresa').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+  return $('msgWa').value
+    .replaceAll('{empresa}', nome)
+    .replaceAll('{fantasia}', x.fantasia || nome)
+    .replaceAll('{cidade}', x.cidade || '')
+    .replaceAll('{atividade}', (x.cnae_desc || '').toLowerCase());
+}
+
+function botaoWa(x, i, num, cel, tel) {
+  if (!num) return tel ? `<div class="tel">${esc(tel)}</div>` : '';
+  return `<div class="tel">${esc(tel)}
+    <a class="wa ${cel ? '' : 'fixo'}" data-wa="${num}" data-i="${i}" href="#"
+       title="${cel ? 'Abrir conversa no WhatsApp' : 'Telefone fixo: só funciona se a empresa usar WhatsApp Business nesse número'}">${ICONE_WA}${cel ? 'WhatsApp' : 'Fixo'}</a></div>`;
+}
+
+function contatoHtml(x, i) {
+  let h = botaoWa(x, i, x.wa1, x.cel1, x.telefone) + (x.wa2 ? botaoWa(x, i, x.wa2, x.cel2, x.telefone2) : '');
+  if (x.email) h += `<div class="s">${esc(x.email)}</div>`;
+  if (x.contatado_em) h += `<div class="feito">✓ Contatado em ${esc(x.contatado_em)} · <a href="#" data-desmarcar="${i}">desfazer</a></div>`;
+  return h || '<span class="s">Sem contato</span>';
+}
+
+async function marcarContato(i, marcar) {
+  const x = $('tb').dados[i];
+  const r = await fetch('/api/contato', {method: 'POST', body: JSON.stringify({cnpj: x.cnpj_raw, marcar})}).then(r => r.json());
+  if (r.erro) return;
+  x.contatado_em = r.quando;
+  const tr = $('tb').querySelector(`tr.it[data-i="${i}"]`);
+  tr.classList.toggle('contatado', !!r.quando);
+  tr.lastElementChild.innerHTML = contatoHtml(x, i);
+}
+
+$('tb').addEventListener('click', e => {
+  const wa = e.target.closest('[data-wa]');
+  const des = e.target.closest('[data-desmarcar]');
+  const crm = e.target.closest('[data-crm]');
+  if (crm) {
+    e.preventDefault(); e.stopPropagation();
+    abrirCrmDaBusca(+crm.dataset.crm);
+  } else if (wa) {
+    e.preventDefault(); e.stopPropagation();
+    const x = $('tb').dados[+wa.dataset.i];
+    window.open(`https://wa.me/${wa.dataset.wa}?text=${encodeURIComponent(textoMensagem(x))}`, '_blank');
+    marcarContato(+wa.dataset.i, true);
+  } else if (des) {
+    e.preventDefault(); e.stopPropagation();
+    marcarContato(+des.dataset.desmarcar, false);
+  }
+}, true);
+
+$('tb').onclick = e => {
+  const tr = e.target.closest('tr.it'); if (!tr) return;
+  if (tr.nextElementSibling?.classList.contains('det')) { tr.nextElementSibling.remove(); return; }
+  const x = $('tb').dados[+tr.dataset.i];
+  const capital = x.capital != null ? Number(x.capital).toLocaleString('pt-BR', {style:'currency', currency:'BRL'}) : '';
+  const campos = [['CNPJ', x.cnpj + ' (' + x.tipo + ')'], ['Situação', x.situacao], ['Abertura', x.abertura],
+    ['Natureza jurídica', x.natureza], ['Porte', x.porte], ['Capital social', capital], ['MEI', x.mei], ['Simples Nacional', x.simples],
+    ['Endereço', x.endereco], ['Bairro', x.bairro], ['CEP', x.cep], ['Cidade', x.cidade + '/' + x.uf],
+    ['Telefone', x.telefone], ['Telefone 2', x.telefone2], ['E-mail', x.email], ['Atividade', x.cnae + ' – ' + x.cnae_desc]];
+  tr.insertAdjacentHTML('afterend', `<tr class="det"><td colspan="5"><div class="grid">${campos.filter(c => c[1]).map(([k, v]) => `<div><span>${k}:</span> ${esc(v)}</div>`).join('')}</div></td></tr>`);
+};
+
+$('uf').onchange = () => { $('filtroCidade').value = ''; carregarMunicipios([]); };
+$('filtroCidade').oninput = () => desenharMunicipios();
+$('buscar').onclick = () => buscar(1);
+$('q').onkeydown = e => { if (e.key === 'Enter') buscar(1); };
+$('ant').onclick = () => buscar(pagina - 1);
+$('prox').onclick = () => buscar(pagina + 1);
+$('exportar').onclick = () => { location.href = '/api/exportar?' + params(); };
+$('limpar').onclick = () => {
+  chips = []; presetsOn.clear(); desenharChips(); desenharPresets();
+  ['de', 'ate', 'q', 'filtroCidade'].forEach(k => $(k).value = '');
+  ['secundario', 'matriz', 'telefone', 'email', 'celular', 'ocultarContatados'].forEach(k => $(k).checked = false);
+  $('mei').value = 'sem'; $('porte').value = ''; $('situacao').value = '02';
+  desenharMunicipios([]); buscar(1);
+};
+
+// ================= CRM =================
+const ETAPAS = [
+  ['interessado', 'Interessados'], ['negociando', 'Negociando'],
+  ['fechado', 'Clientes fechados'], ['perdido', 'Sem interesse'],
+];
+const NOME_ETAPA = {interessado: 'Interessado', negociando: 'Negociando', fechado: 'Cliente fechado', perdido: 'Sem interesse'};
+let crmLista = [], jAtual = null;
+
+function hojeIso() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+function dataBr(iso) { return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; }
+
+function crmHtml(x, i) {
+  return x.crm_etapa
+    ? `<button class="crmlink" data-crm="${i}" title="Abrir no CRM"><span class="et ${x.crm_etapa}">CRM: ${NOME_ETAPA[x.crm_etapa]}</span></button>`
+    : `<button class="addcrm" data-crm="${i}">+ Adicionar ao CRM</button>`;
+}
+
+async function salvarCrm(dados) {
+  const r = await fetch('/api/crm', {method: 'POST', body: JSON.stringify(dados)}).then(r => r.json());
+  if (r.erro) { alert('Não foi possível salvar: ' + r.erro); return null; }
+  await carregarCrm();
+  return r;
+}
+
+async function abrirCrmDaBusca(i) {
+  const x = $('tb').dados[i];
+  let item = crmLista.find(c => c.cnpj_raw === x.cnpj_raw);
+  if (!item) {
+    const {contatado_em, crm_etapa, ...dados} = x;
+    const r = await salvarCrm({cnpj: x.cnpj_raw, etapa: 'interessado', dados});
+    if (!r) return;
+    item = r.item;
+    x.crm_etapa = 'interessado';
+    atualizarLinhaBusca(x.cnpj_raw, 'interessado');
+  }
+  abrirJanela(item);
+}
+
+function atualizarLinhaBusca(cnpj, etapa) {
+  const dados = $('tb').dados || [];
+  dados.forEach((x, i) => {
+    if (x.cnpj_raw !== cnpj) return;
+    x.crm_etapa = etapa || '';
+    const tr = $('tb').querySelector(`tr.it[data-i="${i}"]`);
+    const alvo = tr && tr.querySelector('[data-crm]');
+    if (alvo) alvo.outerHTML = crmHtml(x, i);
+  });
+}
+
+async function carregarCrm() {
+  crmLista = await api('/api/crm');
+  $('contCrm').textContent = crmLista.filter(c => c.etapa === 'interessado' || c.etapa === 'negociando').length;
+  desenharQuadro();
+}
+
+function retornoHtml(c) {
+  if (!c.retorno || c.etapa === 'fechado' || c.etapa === 'perdido') return '<span></span>';
+  const h = hojeIso();
+  const atras = c.retorno < h;
+  const txt = c.retorno === h ? 'Retornar hoje' : (atras ? 'Atrasado: ' : 'Retornar: ') + (c.retorno === h ? '' : dataBr(c.retorno));
+  return `<span class="ret ${atras || c.retorno === h ? 'atrasado' : ''}">⏰ ${txt}</span>`;
+}
+
+function desenharQuadro() {
+  const f = $('crmBusca').value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const casa = c => !f || [c.dados.razao, c.dados.fantasia, c.dados.cidade, c.observacao, c.dados.cnpj]
+    .join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(f);
+  const h = hojeIso();
+  const pendentes = crmLista.filter(c => c.retorno && c.retorno <= h && (c.etapa === 'interessado' || c.etapa === 'negociando')).length;
+  $('crmResumo').innerHTML = `${crmLista.length} empresa${crmLista.length === 1 ? '' : 's'} no CRM` +
+    (pendentes ? ` · <b style="color:#c0362c">${pendentes} retorno${pendentes === 1 ? '' : 's'} para hoje ou atrasado${pendentes === 1 ? '' : 's'}</b>` : '') +
+    ' · arraste os cartões para mudar de etapa';
+  $('quadro').innerHTML = ETAPAS.map(([et, titulo]) => {
+    const itens = crmLista.filter(c => c.etapa === et && casa(c))
+      .sort((a, b) => (a.retorno || '9999') .localeCompare(b.retorno || '9999') || b.atualizado_em.localeCompare(a.atualizado_em));
+    return `<div class="coluna" data-etapa="${et}">
+      <h3>${titulo}<span class="q">${itens.length}</span></h3>
+      ${itens.map(c => cartaoHtml(c)).join('') || '<div class="vazio">Nenhuma empresa aqui.</div>'}
+    </div>`;
+  }).join('');
+}
+
+function cartaoHtml(c) {
+  const d = c.dados, nome = d.fantasia || d.razao || d.cnpj || c.cnpj_raw;
+  const wa = d.wa1 ? `<a class="wa ${d.cel1 ? '' : 'fixo'}" data-cwa="${d.wa1}" data-c="${c.cnpj_raw}" href="#">${ICONE_WA}${d.cel1 ? 'WhatsApp' : 'Fixo'}</a>` : '';
+  return `<div class="cartao" draggable="true" data-c="${c.cnpj_raw}">
+    <div class="nm">${esc(nome)}</div>
+    <div class="s">${esc(d.cidade || '')}${d.uf ? '/' + d.uf : ''}${d.telefone ? ' · ' + esc(d.telefone) : ''}</div>
+    ${d.cnae_desc ? `<div class="s">${esc(d.cnae_desc)}</div>` : ''}
+    ${c.observacao ? `<div class="obs">${esc(c.observacao)}</div>` : ''}
+    <div class="rod">${retornoHtml(c)}${wa}</div>
+  </div>`;
+}
+
+// Arrastar e soltar entre colunas
+$('quadro').addEventListener('dragstart', e => {
+  const c = e.target.closest('.cartao'); if (!c) return;
+  e.dataTransfer.setData('text/plain', c.dataset.c); c.classList.add('arrastando');
+});
+$('quadro').addEventListener('dragend', e => e.target.closest('.cartao')?.classList.remove('arrastando'));
+$('quadro').addEventListener('dragover', e => {
+  const col = e.target.closest('.coluna'); if (!col) return;
+  e.preventDefault();
+  document.querySelectorAll('.coluna.alvo').forEach(x => x !== col && x.classList.remove('alvo'));
+  col.classList.add('alvo');
+});
+$('quadro').addEventListener('dragleave', e => { if (!e.currentTarget.contains(e.relatedTarget)) document.querySelectorAll('.coluna.alvo').forEach(x => x.classList.remove('alvo')); });
+$('quadro').addEventListener('drop', async e => {
+  const col = e.target.closest('.coluna'); if (!col) return;
+  e.preventDefault(); col.classList.remove('alvo');
+  const cnpj = e.dataTransfer.getData('text/plain');
+  const item = crmLista.find(c => c.cnpj_raw === cnpj);
+  if (!item || item.etapa === col.dataset.etapa) return;
+  item.etapa = col.dataset.etapa; desenharQuadro();   // resposta imediata na tela
+  await salvarCrm({cnpj, etapa: col.dataset.etapa});
+  atualizarLinhaBusca(cnpj, col.dataset.etapa);
+});
+$('quadro').addEventListener('click', e => {
+  const wa = e.target.closest('[data-cwa]');
+  if (wa) {
+    e.preventDefault();
+    const item = crmLista.find(c => c.cnpj_raw === wa.dataset.c);
+    window.open(`https://wa.me/${wa.dataset.cwa}?text=${encodeURIComponent(textoMensagem(item.dados))}`, '_blank');
+    fetch('/api/contato', {method: 'POST', body: JSON.stringify({cnpj: item.cnpj_raw, marcar: true})});
+    return;
+  }
+  const c = e.target.closest('.cartao');
+  if (c) abrirJanela(crmLista.find(x => x.cnpj_raw === c.dataset.c));
+});
+$('crmBusca').oninput = desenharQuadro;
+$('crmExportar').onclick = () => { location.href = '/api/crm/exportar'; };
+
+// Janela de edição
+function abrirJanela(item) {
+  jAtual = {...item};
+  const d = item.dados;
+  $('jNome').textContent = d.fantasia || d.razao || d.cnpj || item.cnpj_raw;
+  $('jSub').textContent = [d.razao && d.fantasia ? d.razao : '', d.cnpj].filter(Boolean).join(' · ');
+  const campos = [['Cidade', (d.cidade || '') + (d.uf ? '/' + d.uf : '')], ['Abertura', d.abertura], ['Telefone', d.telefone],
+    ['Telefone 2', d.telefone2], ['E-mail', d.email], ['Atividade', d.cnae_desc], ['No CRM desde', item.criado_em],
+    ['Última alteração', item.atualizado_em], ['Último WhatsApp', item.contatado_em || d.contatado_em]];
+  $('jInfo').innerHTML = campos.filter(c => c[1]).map(([k, v]) => `<div><span>${k}:</span> ${esc(v)}</div>`).join('');
+  $('jObs').value = item.observacao || '';
+  $('jRetorno').value = item.retorno || '';
+  desenharEtapasJanela();
+  $('janela').hidden = false;
+  $('jObs').focus();
+}
+function desenharEtapasJanela() {
+  $('jEtapas').innerHTML = Object.entries(NOME_ETAPA)
+    .map(([k, v]) => `<button data-et="${k}" class="${jAtual.etapa === k ? 'on' : ''}">${v}</button>`).join('');
+}
+$('jEtapas').onclick = e => { const b = e.target.closest('[data-et]'); if (b) { jAtual.etapa = b.dataset.et; desenharEtapasJanela(); } };
+function fecharJanela() { $('janela').hidden = true; jAtual = null; }
+$('jFechar').onclick = fecharJanela;
+$('janela').onclick = e => { if (e.target === $('janela')) fecharJanela(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('janela').hidden) fecharJanela(); });
+$('jSalvar').onclick = async () => {
+  const r = await salvarCrm({cnpj: jAtual.cnpj_raw, etapa: jAtual.etapa, observacao: $('jObs').value, retorno: $('jRetorno').value});
+  if (r) { atualizarLinhaBusca(jAtual.cnpj_raw, jAtual.etapa); fecharJanela(); }
+};
+$('jRemover').onclick = async () => {
+  if (!confirm('Remover esta empresa do CRM? A observação será apagada.')) return;
+  const cnpj = jAtual.cnpj_raw;
+  const r = await salvarCrm({cnpj, etapa: 'remover'});
+  if (r) { atualizarLinhaBusca(cnpj, ''); fecharJanela(); }
+};
+
+// Abas
+function mostrarAba(aba) {
+  $('telaBusca').hidden = aba !== 'busca';
+  $('telaCrm').hidden = aba !== 'crm';
+  $('abaBusca').classList.toggle('on', aba === 'busca');
+  $('abaCrm').classList.toggle('on', aba === 'crm');
+  try { localStorage.setItem('aba', aba); } catch (e) {}
+  if (aba === 'crm') carregarCrm();
+}
+$('abaBusca').onclick = () => mostrarAba('busca');
+$('abaCrm').onclick = () => mostrarAba('crm');
+
+carregarCrm();
+try { if (localStorage.getItem('aba') === 'crm') mostrarAba('crm'); } catch (e) {}
+iniciar();
+</script>
+</body>
+</html>
